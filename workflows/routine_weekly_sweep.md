@@ -40,7 +40,7 @@ On 2026-09-20 the **entire v2 draft** was pasted into the Routine instead of the
 Fixed 2026-12-09:
 - The prompt is now v2.1. A missing webhook, inbox, local snapshot, or unreachable repo narrows the report and never stops the run. A verifier stop still pushes a `-FAILED` log, so a failure can't be silent either.
 - The report always lands in two places that can't fail: the run's final message (read it in the Claude app) and `workflows/logs/YYYY-MM-DD-sweep.md` on the sweep branch. Slack is optional on top.
-- The Routine's prompt was switched to the stub (no webhook yet). It reads `main`, so v2.1 takes effect once the fix PR is merged.
+- **Not done yet, and only Kevin can do it:** replace the Routine's prompt with the stub (bottom of the v2 prompt file). The Routine was created through the API, so agents can't edit it. Until the stub is pasted *and* the fix PR is merged, Fridays keep stopping silently.
 - `skills/sweep-verifier/verify.py` gained a CLI, so the run doesn't have to write its own harness before it can verify.
 
 **A SUCCEEDED run status only means the session ended without crashing. It doesn't mean a sweep happened.** The real signal is a new `claude/sweep-*` branch each Friday. If a Friday passes without one, something is wrong.

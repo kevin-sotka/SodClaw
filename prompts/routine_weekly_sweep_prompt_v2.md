@@ -166,7 +166,7 @@ Do not use the Slack connector, even if one is attached. It posts as Kevin, not 
 | 3 | `idea` kind in `gate.py` | Not built. Ideas are report-only until it exists. |
 | 4 | `projects/local_state.json` writer | Not built. Without it, non-repo projects are blind. |
 | 5 | Fine-grained read-only token; rotate the Slack webhook | Kevin's call, in the Routine/GitHub settings. Not blocking. |
-| 6 | Routine prompt switched to the stub | Switched 2026-12-09 (stub has no webhook yet). |
+| 6 | Routine prompt switched to the stub | **Not yet. Kevin must paste the stub** at claude.ai/code/routines (agents can't edit this Routine). Until then it keeps running the old pasted v2 draft and stops silently. |
 | 7 | `skills/` in the checkout | Yes. It's in the repo, and `verify.py` now has a CLI. |
 
 Routine repo attachments drift from the allowlist. As of 2026-12-09 the Routine has `lifesgr8` attached (not in `portfolio.json`), and is missing `the-wall`, `hr-derby`, `factory-cats`, `kalevala-runo`, and `splice-lab`. Those five report as "Couldn't reach" until they're attached in the Routine settings.
