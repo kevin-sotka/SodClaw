@@ -31,15 +31,35 @@ When the Routine has run cleanly for a couple of weeks, the local Cowork `weekly
 
 ## The prompt
 
-**The Routine does not pull prompt files by itself.** Its prompt is a static copy stored in the Routine config, so editing a prompt file in Git changes nothing on its own (corrected 2026-09-20; the earlier wording here implied otherwise). To make Git the real source, the Routine's prompt should be a short stub that tells each run to read the full prompt from `main` of `kevin-sotka/SodClaw` and follow it. The stub text is at the bottom of [`prompts/routine_weekly_sweep_prompt_v2.md`](../prompts/routine_weekly_sweep_prompt_v2.md). Until the Routine is switched to that stub, it keeps running whatever prompt was last pasted in, which is the v1 file.
+**The Routine does not pull prompt files by itself.** Its prompt is a static copy stored in the Routine config, so editing a prompt file in Git changes nothing on its own. To make Git the real source, the Routine's prompt is a short stub that tells each run to read [`prompts/routine_weekly_sweep_prompt_v2.md`](../prompts/routine_weekly_sweep_prompt_v2.md) from `main` and follow it. The stub text is at the bottom of that file.
+
+### Outage, 2026-09-20 to 2026-12-09 (what broke, so it doesn't again)
+
+On 2026-09-20 the **entire v2 draft** was pasted into the Routine instead of the stub. v2 said "if no webhook URL was given, stop before pushing anything". The only webhook in the pasted text was the `<PASTE_DOC_WEBHOOK_URL_HERE>` placeholder. So every Friday the Routine ran for about 4 minutes, cost about $1.30, read the portfolio, and stopped without pushing a branch or reporting. The run status still said SUCCEEDED, which is why nobody noticed. The last sweep branch is `claude/sweep-2026-09-05`.
+
+Fixed 2026-12-09:
+- The prompt is now v2.1. A missing webhook, inbox, local snapshot, or unreachable repo narrows the report and never stops the run. A verifier stop still pushes a `-FAILED` log, so a failure can't be silent either.
+- The report always lands in two places that can't fail: the run's final message (read it in the Claude app) and `workflows/logs/YYYY-MM-DD-sweep.md` on the sweep branch. Slack is optional on top.
+- The Routine's prompt was switched to the stub (no webhook yet). It reads `main`, so v2.1 takes effect once the fix PR is merged.
+- `skills/sweep-verifier/verify.py` gained a CLI, so the run doesn't have to write its own harness before it can verify.
+
+**A SUCCEEDED run status only means the session ended without crashing. It doesn't mean a sweep happened.** The real signal is a new `claude/sweep-*` branch each Friday. If a Friday passes without one, something is wrong.
+
+### Still on Kevin (Routine settings, not fixable from Git)
+
+- **Merge the sweep branches**, or nothing reaches `main` and the live dashboard. Seven sweep branches from 2026-06-13 to 2026-09-05 were never merged. v2.1 opens a draft PR per sweep when it can, and its report counts the unmerged ones.
+- **Webhook**: to get Doc in `#sodclaw` again, add the bracketed sentence from the stub with a fresh webhook URL. Rotate the old one first, since it was pasted into a chat.
+- **Repos**: attach `the-wall`, `hr-derby`, `factory-cats`, `kalevala-runo`, `splice-lab`. Detach `lifesgr8`, which isn't in the portfolio. Until then those five report as "Couldn't reach".
+- **Two Friday sweeps**: the Cowork `Weekly portfolio sweep` task on the MacBook also fires Fridays. It writes to the Mac's local copy and never commits, which is likely where SodClaw's 29 uncommitted files come from. Either retire it (this doc's original plan) or repoint it at writing `projects/local_state.json`, which v2.1 already knows how to read.
+- **Schedule**: the cron is `0 1 * * 6` UTC, which is 6pm Friday during daylight time and 5pm in winter. Use `CRON_TZ=America/Los_Angeles` if the hour matters.
 
 ## Setup steps (one-time, in the Routines UI / CLI)
 
 1. Open Claude Code Routines and create a new routine named `sodclaw-friday-sweep`.
 2. Add the repositories above. `kevin-sotka/SodClaw` is the primary; the others are read-only context.
 3. Schedule: **Weekly, Friday 18:00, America/Los_Angeles**.
-4. Paste the stub from the bottom of `prompts/routine_weekly_sweep_prompt_v2.md` into the Routine's prompt field (or, for the old v1 flow, the full v1 file).
-5. In the pasted stub (or v1 prompt), find `<PASTE_DOC_WEBHOOK_URL_HERE>` and replace it with the real Doc incoming-webhook URL from the Slack app's Incoming Webhooks page. **Only edit the live Routine config — do not put the real URL into the Git file.**
+4. Paste **only the stub** from the bottom of `prompts/routine_weekly_sweep_prompt_v2.md` into the Routine's prompt field. Never paste the full prompt file. That's what caused the 2026-09-20 outage.
+5. Optional, for Slack: add the bracketed webhook sentence from the stub, with the real Doc incoming-webhook URL from the Slack app's Incoming Webhooks page in place of the placeholder. **Only edit the live Routine config. Do not put the real URL into the Git file.** Without it the sweep still runs and reports in the Claude app.
 6. Save and enable. The first run will fire next Friday at 6pm Pacific — or trigger one manually now to confirm Doc speaks correctly end-to-end before Friday.
 
 ## What to watch for

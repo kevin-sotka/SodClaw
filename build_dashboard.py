@@ -20,6 +20,26 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 pf = json.load(open(os.path.join(ROOT, "projects", "portfolio.json")))
 keys = ["id","name","philosophy","tier","status","autonomy","progress","value","complexity","next_action","decision","git_state","updates","next_steps","risks_issues"]
 projects = [{k: p.get(k) for k in keys} for p in pf["projects"]]
+# The sweep adds new folders as status:"unknown" stubs with blank scores and no
+# progress, pending Kevin's ratings. Normalize the fields every renderer does
+# arithmetic on so a stub renders as "unscored" instead of crashing the build.
+for p in projects:
+    try:
+        p["progress"] = int(p.get("progress") or 0)
+    except (TypeError, ValueError):
+        p["progress"] = 0
+    p["status"] = p.get("status") or "unknown"
+
+
+def _composite(scores):
+    """Mean of a 4-metric score dict, or None if the project is unscored
+    (missing dict, empty dict, or any non-numeric/null sub-score)."""
+    if not isinstance(scores, dict) or not scores:
+        return None
+    vals = list(scores.values())
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in vals):
+        return None
+    return sum(vals) / float(len(vals))
 
 # Idea Board — separate source of truth so the holding pen has its own schema
 # and the dashboard pipeline doesn't drag it around.
@@ -70,9 +90,14 @@ def build_scatter(projs):
     # Unscored projects (None anywhere in value/complexity — e.g. fresh Foundry
     # output awaiting Kevin's ratings) can't be plotted; leave them off the scatter.
     projs = [p for p in projs
-             if None not in p["value"].values() and None not in p["complexity"].values()]
-    Vs = [sum(p["value"].values()) / 4.0 for p in projs]
-    Cs = [sum(p["complexity"].values()) / 4.0 for p in projs]
+             if _composite(p["value"]) is not None and _composite(p["complexity"]) is not None]
+    if not projs:
+        return ('<svg viewBox="0 0 %d %d" width="100%%" height="100%%" xmlns="http://www.w3.org/2000/svg" '
+                'role="img" aria-label="No scored projects yet."><text x="%d" y="%d" font-size="12" '
+                'fill="%s" text-anchor="middle">No scored projects to plot yet.</text></svg>'
+                % (W, H, W // 2, H // 2, faint))
+    Vs = [_composite(p["value"]) for p in projs]
+    Cs = [_composite(p["complexity"]) for p in projs]
     PAD = 0.35
     vmin, vmax = min(Vs) - PAD, max(Vs) + PAD
     cmin, cmax = min(Cs) - PAD, max(Cs) + PAD
@@ -128,8 +153,8 @@ def build_scatter(projs):
     # pushed apart along the line between centers. Deterministic, no randomness.
     placed = []
     for p in projs:
-        V = sum(p["value"].values()) / 4.0
-        C = sum(p["complexity"].values()) / 4.0
+        V = _composite(p["value"])
+        C = _composite(p["complexity"])
         placed.append({"p": p, "V": V, "C": C,
                        "x": sx(C), "y": sy(V),
                        "r": 6 + p["progress"] / 8.0})
@@ -475,7 +500,18 @@ const GROUPS=[
 ];
 const TERMINAL=["shipped","shelved","paused","launched-shelved"];
 const GIT_PRIORITY=DATA.git_priority||[];
-const mean=o=>{const v=Object.values(o);return v.reduce((a,b)=>a+b,0)/v.length;};
+// Composite score, or null when the project is unscored (sweep stubs arrive with
+// blank scores pending Kevin's ratings) — those must render, not crash the page.
+const mean=o=>{
+  if(!o||typeof o!=="object") return null;
+  const v=Object.values(o);
+  if(!v.length||v.some(x=>typeof x!=="number")) return null;
+  return v.reduce((a,b)=>a+b,0)/v.length;
+};
+const fmt=x=>x===null?"—":x.toFixed(1);
+const tierOf=p=>TIER[p.tier]||{c:"#5b5346",label:p.tier||"Untiered"};
+const vOf=p=>p.V===null?-1:p.V, cOf=p=>p.C===null?99:p.C;
+const rOf=p=>(p.V===null||p.C===null||!p.C)?-1:p.V/p.C;
 // Reason a thing isn't mobile-reachable yet, or null if it's fine.
 function gitReason(gs,isPriority){
   if(!gs) return null;
@@ -484,7 +520,7 @@ function gitReason(gs,isPriority){
   if(gs.state==="partially_synced") return "In Git but drifted: "+(gs.uncommitted||0)+" uncommitted"+(gs.unpushed?(", "+gs.unpushed+" unpushed"):"")+".";
   return null;
 }
-DATA.projects.forEach(p=>{p.V=mean(p.value);p.C=mean(p.complexity);p.flag=(p.decision!==null)||(p.progress>=80 && !TERMINAL.includes(p.status));p.gitReason=gitReason(p.git_state,GIT_PRIORITY.includes(p.id));});
+DATA.projects.forEach(p=>{p.V=mean(p.value);p.C=mean(p.complexity);p.flag=(p.decision!=null)||(p.progress>=80 && !TERMINAL.includes(p.status));p.gitReason=gitReason(p.git_state,GIT_PRIORITY.includes(p.id));});
 function barColor(p){return p>=80?"#1f6b46":p>=50?"#c08a2e":p>=25?"#9a5b2b":"#9a3322";}
 function esc(s){return (s||"").replace(/'/g,"\\'").replace(/\n/g," ");}
 function act(cmd){
@@ -505,7 +541,7 @@ function renderMetrics(){
   ].map(([l,v,s])=>`<div class="metric"><div class="lab">${l}</div><div class="val">${v}${s}</div></div>`).join("");
 }
 function renderAttention(){
-  const items=DATA.projects.filter(p=>p.flag).sort((a,b)=>(b.progress>=80)-(a.progress>=80)||b.V-a.V);
+  const items=DATA.projects.filter(p=>p.flag).sort((a,b)=>(b.progress>=80)-(a.progress>=80)||vOf(b)-vOf(a));
   document.getElementById("attention").innerHTML=items.map(p=>{
     const eighty=p.progress>=80;
     const tag=eighty?`<span class="tag eig">80% watch &middot; ${p.progress}%</span>`:`<span class="tag dec">decision</span>`;
@@ -551,9 +587,9 @@ function cardHTML(p){
     <div class="top"><div class="nm">${p.name}</div><span class="pill p-${p.status}">${p.status.replace('-',' · ')}</span></div>
     ${philo}
     <div class="meta">
-      <span class="chip"><span class="dot" style="background:${TIER[p.tier].c}"></span>${TIER[p.tier].label}</span>
-      <span class="chip">value <b>${p.V.toFixed(1)}</b></span>
-      <span class="chip">complexity <b>${p.C.toFixed(1)}</b></span>
+      <span class="chip"><span class="dot" style="background:${tierOf(p).c}"></span>${tierOf(p).label}</span>
+      <span class="chip">value <b>${fmt(p.V)}</b></span>
+      <span class="chip">complexity <b>${fmt(p.C)}</b></span>
     </div>
     <div class="barrow"><div class="bar" style="flex:1"><span style="width:${p.progress}%;background:${barColor(p.progress)}"></span></div><div class="pct">${p.progress}%</div></div>
     <div class="next"><span class="k">Next</span>${p.next_action}</div>
@@ -567,9 +603,9 @@ function renderPipeline(){
   const sort=document.getElementById("sort").value, ftier=document.getElementById("ftier").value;
   const ps=DATA.projects.slice();
   const sorters={
-    attention:(a,b)=>(b.flag-a.flag)||((b.progress>=80)-(a.progress>=80))||b.V-a.V,
-    value:(a,b)=>b.V-a.V, progress:(a,b)=>b.progress-a.progress,
-    complexity:(a,b)=>a.C-b.C, ratio:(a,b)=>(b.V/b.C)-(a.V/a.C)
+    attention:(a,b)=>(b.flag-a.flag)||((b.progress>=80)-(a.progress>=80))||vOf(b)-vOf(a),
+    value:(a,b)=>vOf(b)-vOf(a), progress:(a,b)=>b.progress-a.progress,
+    complexity:(a,b)=>cOf(a)-cOf(b), ratio:(a,b)=>rOf(b)-rOf(a)
   };
   let html="";
   GROUPS.forEach(g=>{

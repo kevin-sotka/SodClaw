@@ -186,7 +186,17 @@ const GROUPS=[
 const TERMINAL=["shipped","shelved","paused","launched-shelved"];
 // Projects that need to be reachable from mobile (SodClaw itself is handled via sodclaw_git_state).
 const GIT_PRIORITY=["train_lore","the_wall","gridiron_gazette"];
-const mean=o=>{const v=Object.values(o);return v.reduce((a,b)=>a+b,0)/v.length;};
+// Composite score, or null when the project is unscored. The sweep adds new
+// folders as status:"unknown" stubs with blank scores (value/complexity null, or
+// a dict of nulls) pending Kevin's ratings; those must render, not crash the page.
+const mean=o=>{
+  if(!o||typeof o!=="object") return null;
+  const v=Object.values(o);
+  if(!v.length||v.some(x=>typeof x!=="number")) return null;
+  return v.reduce((a,b)=>a+b,0)/v.length;
+};
+const fmt=x=>x===null?"—":x.toFixed(1);
+const tierOf=p=>TIER[p.tier]||{c:"#5b5346",label:p.tier||"Untiered"};
 const svgEsc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
 // Reason a thing isn't mobile-reachable yet, or null if it's fine.
@@ -215,9 +225,10 @@ function buildScatter(projs){
   parts.push('<text x="'+((PX0+PX1)>>1)+'" y="'+(H-2)+'" font-size="11" fill="'+ink+'" text-anchor="middle">complexity &#8594;</text>');
   parts.push('<text transform="translate(11,'+((PY0+PY1)>>1)+') rotate(-90)" font-size="11" fill="'+ink+'" text-anchor="middle">value &#8594;</text>');
   // Draw larger bubbles first so small ones stay clickable on top (largest progress first).
-  const pts=projs.slice().sort((a,b)=>b.progress-a.progress);
+  // Unscored projects can't be placed on a value/complexity plot; leave them off.
+  const pts=projs.filter(p=>p.V!==null&&p.C!==null).sort((a,b)=>b.progress-a.progress);
   pts.forEach(p=>{
-    const V=mean(p.value),C=mean(p.complexity);
+    const V=p.V,C=p.C;
     const cx=sx(C),cy=sy(V),r=6+p.progress/8.0;
     const col=TIER_C[p.tier]||"#9a5b2b";
     let short=p.name.split(" — ")[0];
@@ -281,9 +292,9 @@ function cardHTML(p){
   return `<div class="card ${p.flag?'flag':''}">
     <div class="top"><div class="nm">${p.name}</div><span class="pill p-${p.status}">${p.status.replace('-',' · ')}</span></div>
     <div class="meta">
-      <span class="chip"><span class="dot" style="background:${TIER[p.tier].c}"></span>${TIER[p.tier].label}</span>
-      <span class="chip">value <b>${p.V.toFixed(1)}</b></span>
-      <span class="chip">complexity <b>${p.C.toFixed(1)}</b></span>
+      <span class="chip"><span class="dot" style="background:${tierOf(p).c}"></span>${tierOf(p).label}</span>
+      <span class="chip">value <b>${fmt(p.V)}</b></span>
+      <span class="chip">complexity <b>${fmt(p.C)}</b></span>
     </div>
     <div class="barrow"><div class="bar" style="flex:1"><span style="width:${p.progress}%;background:${barColor(p.progress)}"></span></div><div class="pct">${p.progress}%</div></div>
     <div class="next"><span class="k">Next</span>${p.next_action}</div>
@@ -295,10 +306,13 @@ function cardHTML(p){
 function renderPipeline(){
   const sort=document.getElementById("sort").value, ftier=document.getElementById("ftier").value;
   const ps=DATA.projects.slice();
+  // Unscored projects (V/C null) sort last on every score-based ordering.
+  const vOf=p=>p.V===null?-1:p.V, cOf=p=>p.C===null?99:p.C;
+  const rOf=p=>(p.V===null||p.C===null||!p.C)?-1:p.V/p.C;
   const sorters={
-    attention:(a,b)=>(b.flag-a.flag)||((b.progress>=80)-(a.progress>=80))||b.V-a.V,
-    value:(a,b)=>b.V-a.V, progress:(a,b)=>b.progress-a.progress,
-    complexity:(a,b)=>a.C-b.C, ratio:(a,b)=>(b.V/b.C)-(a.V/a.C)
+    attention:(a,b)=>(b.flag-a.flag)||((b.progress>=80)-(a.progress>=80))||vOf(b)-vOf(a),
+    value:(a,b)=>vOf(b)-vOf(a), progress:(a,b)=>b.progress-a.progress,
+    complexity:(a,b)=>cOf(a)-cOf(b), ratio:(a,b)=>rOf(b)-rOf(a)
   };
   let html="";
   GROUPS.forEach(g=>{
@@ -341,7 +355,8 @@ async function boot(){
   DATA={last_updated:meta.last_updated,projects:projects,sodclaw_git_state:meta.sodclaw_git_state,git_priority:GIT_PRIORITY};
   DATA.projects.forEach(p=>{
     p.V=mean(p.value);p.C=mean(p.complexity);
-    p.flag=(p.decision!==null)||(p.progress>=80 && !TERMINAL.includes(p.status));
+    p.progress=Number(p.progress)||0; p.status=p.status||"unknown";
+    p.flag=(p.decision!=null)||(p.progress>=80 && !TERMINAL.includes(p.status));
     p.gitReason=gitReason(p.git_state,GIT_PRIORITY.includes(p.id));
   });
   render();
