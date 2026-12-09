@@ -153,3 +153,34 @@ def render(verdict, run_date):
         lines.append(line)
     lines += ["", f"Action: {verdict['action']}"]
     return "\n".join(lines)
+
+
+# ------------------------------------------------------------------------ CLI
+# Lets an unattended run verify without writing its own harness:
+#   python3 verify.py verify_input.json
+# where verify_input.json is
+#   {"ground_truth": {...}, "draft": {...}, "last_swept": "YYYY-MM-DD", "today": "YYYY-MM-DD"}
+# (same shapes as verify()'s arguments). Prints the rendered verdict, then the
+# verdict JSON on the last line. Exit code tells the run what to do:
+#   0 = PASS (apply + post)   1 = FAIL on checks 1-4 (one corrective re-run)
+#   2 = gate-safety FAIL (stop, no writes, flag Kevin)   3 = bad input
+if __name__ == "__main__":
+    import json
+    import sys
+
+    if len(sys.argv) != 2:
+        print("usage: python3 verify.py verify_input.json", file=sys.stderr)
+        sys.exit(3)
+    try:
+        with open(sys.argv[1]) as f:
+            payload = json.load(f)
+        verdict = verify(payload["ground_truth"], payload["draft"],
+                         payload["last_swept"], payload["today"])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"verify.py: bad input: {e}", file=sys.stderr)
+        sys.exit(3)
+    print(render(verdict, payload["today"]))
+    print(json.dumps(verdict))
+    if verdict["overall"] == "PASS":
+        sys.exit(0)
+    sys.exit(2 if "5_gate_safety" in verdict["failed"] else 1)
