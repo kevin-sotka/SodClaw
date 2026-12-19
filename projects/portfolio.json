@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Single source of truth for the Meatbag Labs portfolio dashboard. SodClaw and the dashboard artifact both read this file. Update it whenever a project's status, progress, next action, or scores change.",
-    "last_updated": "2026-09-11",
+    "last_updated": "2026-12-19",
     "scoring": {
       "value_metrics": [
         "consumer_potential",
@@ -34,20 +34,20 @@
       "shelved",
       "launched-shelved"
     ],
-    "doc_briefing": "Listen here, Partner: the biggest news this sweep ain't a project, it's the map itself. Eleven claims picked up and moved into the Hit Factory camp — RT1, Oregon Fail, Foundry, Gerlok, swatch, the whole lot — so the tracker's addresses were pointin' at empty lots till just now. Fixed. Sixteen claims threw dust: Riventide got a brand-new vanilla-JS build published and five commits on the 2nd (first commits since February), the Foundry's got twenty-seven game packages stacked up in it now, jobclaw's at 161 files, and Kevin's own consultin' page got touched today. Two claims turn out to have had Git all along — The Wall and HR Derby both got clean synced repos one floor down, so scratch 'em off the not-portable list. Standin' chores: SodClaw's own 29 uncommitted with no commit since May, Riventide's 173, Train Lore's 2 unpushed. Claim Wrangler's the only thing past the sixty-day fence at 72 days idle. Two new strangers in camp: hit-factory and kevin-sotka.github.io.",
+    "doc_briefing": "Howdy, Partner. First real sweep since September, and the camp's been busy. Six claims threw dust: Train Lore rode hardest with commits clear into December (site footers now point at the YouTube channel), yer own kevinsotka.com got a fresh Joy of Prompting page on the 12th, Hitfactory.games added Meatbag Made as channel 01, Riventide landed a merge, the Gazette kept its daily wire runnin' through late September, and SodClaw itself got the dashboard rebuilt. Eight claims I could see from up here all read clean and synced, no drift, no uncommitted work left layin' around. One past the sixty-day fence: hit-factory, quiet since August 25, 116 days idle. I put it up as a shelve-or-push question, yer call. Five allowlisted claims weren't hitched to this run so I'm blind on 'em: The Wall, HR Derby, factory-cats, kalevala-runo, splice-lab. And seven old sweep branches are still sittin' unmerged on the remote, oldest from June 13, so main never saw them reports.",
     "doc_briefing_date": "2026-09-04",
-    "last_swept": "2026-09-04",
+    "last_swept": "2026-12-19",
     "sodclaw_git_state": {
       "repo": true,
-      "state": "partially_synced",
+      "state": "synced",
       "remote": "https://github.com/kevin-sotka/SodClaw.git",
       "branch": "main",
-      "uncommitted": 29,
+      "uncommitted": 0,
       "unpushed": 0,
-      "last_commit": "2026-05-28",
-      "checked": "2026-09-04"
+      "last_commit": "2026-12-14",
+      "checked": "2026-12-19"
     },
-    "git_inventory_run": "2026-09-04",
+    "git_inventory_run": "2026-12-19",
     "public_page": {
       "description": "Config for the public portfolio page at meatbagmade.com/projects. Built by build_public_page.py from projects with a 'public' field (live + active only; shelved/paused stay private). Blurbs are Doc voice per prompts/doc_voice.md — no progress %, scores, or decisions on the public surface.",
       "doc_intro": "Well howdy, stranger. Name's Doc. I ride shotgun on this here wagon train of claims — games by the dozen, a gazette, a novel, and a whole land you can walk into. Some have struck the vein and you can stroll right in the door. Others are still gettin' hammered on, and I'll tell ya which is which straight. Go on, have a look around the territory.",
@@ -114,16 +114,16 @@
           "tone": "low"
         }
       ],
-      "last_touched": "2026-08-30",
+      "last_touched": "2026-12-10",
       "git_state": {
         "repo": true,
-        "state": "partially_synced",
+        "state": "synced",
         "remote": "https://github.com/kevin-sotka/train_lore.git",
         "branch": "main",
-        "uncommitted": 12,
-        "unpushed": 2,
-        "last_commit": "2026-07-27",
-        "checked": "2026-09-04"
+        "uncommitted": 0,
+        "unpushed": 0,
+        "last_commit": "2026-12-10",
+        "checked": "2026-12-19"
       },
       "public": {
         "label": "Live",
@@ -181,16 +181,16 @@
           "tone": "low"
         }
       ],
-      "last_touched": "2026-09-04",
+      "last_touched": "2026-09-29",
       "git_state": {
         "repo": true,
-        "state": "partially_synced",
+        "state": "synced",
         "remote": "https://github.com/kevin-sotka/thegridirongazette.git",
         "branch": "main",
-        "uncommitted": 2,
+        "uncommitted": 0,
         "unpushed": 0,
-        "last_commit": "2026-09-04",
-        "checked": "2026-09-04"
+        "last_commit": "2026-09-29",
+        "checked": "2026-12-19"
       },
       "public": {
         "label": "Live",
@@ -617,16 +617,16 @@
           "tone": "high"
         }
       ],
-      "last_touched": "2026-09-02",
+      "last_touched": "2026-09-24",
       "git_state": {
         "repo": true,
-        "state": "partially_synced",
+        "state": "synced",
         "remote": "https://github.com/kevin-sotka/Riventide.git",
         "branch": "main",
-        "uncommitted": 173,
+        "uncommitted": 0,
         "unpushed": 0,
-        "last_commit": "2026-09-02",
-        "checked": "2026-09-04"
+        "last_commit": "2026-09-24",
+        "checked": "2026-12-19"
       },
       "public": {
         "label": "Shipped",
@@ -665,13 +665,13 @@
       "last_touched": "2026-06-11",
       "git_state": {
         "repo": true,
-        "state": "partially_synced",
+        "state": "synced",
         "remote": "https://github.com/kevin-sotka/AI-company-trail.git",
         "branch": "main",
-        "uncommitted": 6,
+        "uncommitted": 0,
         "unpushed": 0,
         "last_commit": "2026-04-26",
-        "checked": "2026-09-04"
+        "checked": "2026-12-19"
       },
       "public": false,
       "updates": [
@@ -1538,16 +1538,16 @@
       "next_action": "Build out the consulting home (bio, methodology, evidence, offer briefs, ecosystem + mockups). consulting-quickening's competitive briefs feed in.",
       "decision": null,
       "notes": "Designated the MAIN consulting folder 2026-07-24 per Kevin (hub designation only — files stay where they are, nothing moved on disk). Rolled up under it: consulting-quickening (its competitive briefs). Web presence: bio, methodology, evidence (roi-ranges, use-cases, roles-trained, proof-points), ecosystem-strategy, enablement-offer-briefs, and 3 HTML mockups. business_strategist, meatbag_made_brand, Know Kevin, and meatbag_method stay independent for now (not folded in).",
-      "last_touched": "2026-09-04",
+      "last_touched": "2026-12-12",
       "git_state": {
-        "repo": false,
-        "state": "not_a_repo",
-        "remote": null,
-        "branch": null,
+        "repo": true,
+        "state": "synced",
+        "remote": "https://github.com/kevin-sotka/kevinsotka.com.git",
+        "branch": "main",
         "uncommitted": 0,
         "unpushed": 0,
-        "last_commit": null,
-        "checked": "2026-09-04"
+        "last_commit": "2026-12-12",
+        "checked": "2026-12-19"
       },
       "updates": [
         {
@@ -1660,7 +1660,7 @@
           "tone": "good"
         }
       ],
-      "last_touched": "2026-09-03",
+      "last_touched": "2026-11-18",
       "public": {
         "name": "Hit Factory Games",
         "label": "Live",
@@ -1669,14 +1669,14 @@
         "link_text": "Turn the dial"
       },
       "git_state": {
-        "repo": false,
-        "state": "not_a_repo",
-        "remote": null,
-        "branch": null,
+        "repo": true,
+        "state": "synced",
+        "remote": "https://github.com/kevin-sotka/hitfactory.games.git",
+        "branch": "main",
         "uncommitted": 0,
         "unpushed": 0,
-        "last_commit": null,
-        "checked": "2026-09-04"
+        "last_commit": "2026-11-18",
+        "checked": "2026-12-19"
       },
       "file_count": 4650
     },
@@ -1858,7 +1858,7 @@
           "tone": "med"
         }
       ],
-      "last_touched": "2026-09-04",
+      "last_touched": "2026-12-14",
       "public": {
         "name": "SodClaw",
         "label": "On the workbench",
@@ -1868,13 +1868,13 @@
       },
       "git_state": {
         "repo": true,
-        "state": "partially_synced",
+        "state": "synced",
         "remote": "https://github.com/kevin-sotka/SodClaw.git",
         "branch": "main",
-        "uncommitted": 29,
+        "uncommitted": 0,
         "unpushed": 0,
-        "last_commit": "2026-05-28",
-        "checked": "2026-09-04"
+        "last_commit": "2026-12-14",
+        "checked": "2026-12-19"
       },
       "file_count": 68
     },
@@ -1912,7 +1912,7 @@
         "uncommitted": 0,
         "unpushed": 0,
         "last_commit": "2026-08-25",
-        "checked": "2026-09-11"
+        "checked": "2026-12-19"
       },
       "file_count": 23
     }
